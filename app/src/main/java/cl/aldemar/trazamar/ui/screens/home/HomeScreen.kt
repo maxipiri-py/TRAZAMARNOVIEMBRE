@@ -14,6 +14,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -111,7 +114,10 @@ fun HomeScreen(
                 }
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(16.dp))
+            TarjetaClimaMarino()
+
+            Spacer(Modifier.height(20.dp))
             Text("¿Qué necesitas hacer hoy?", style = MaterialTheme.typography.titleMedium, color = Ink)
             Spacer(Modifier.height(12.dp))
 
@@ -139,6 +145,52 @@ private fun TarjetaAcceso(acceso: Acceso) {
             Column {
                 Text(acceso.titulo, fontWeight = FontWeight.Bold, color = Ink, style = MaterialTheme.typography.titleMedium)
                 Text(acceso.descripcion, color = InkMuted, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+            }
+        }
+    }
+}
+
+/**
+ * Tarjeta de la API EXTERNA Open-Meteo Marine.
+ * Muestra la temperatura del mar y la altura de ola ESTIMADAS (referenciales, no medición del centro).
+ */
+@Composable
+private fun TarjetaClimaMarino(vm: ClimaMarinoViewModel = viewModel()) {
+    val estado by vm.uiState.collectAsState()
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = BayPrimary,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Waves, contentDescription = null, tint = Color.White)
+                Spacer(Modifier.width(8.dp))
+                Text("Condiciones marinas · Seno de Reloncaví", color = Color.White, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.height(8.dp))
+            when {
+                estado.cargando -> LinearProgressIndicator(Modifier.fillMaxWidth(), color = Color.White)
+                estado.clima != null -> {
+                    val c = estado.clima!!
+                    Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                        Column {
+                            Text("${c.temperaturaMar ?: "—"} °C", color = Color.White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                            Text("Temperatura del mar", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodySmall)
+                        }
+                        Column {
+                            Text("${c.alturaOla ?: "—"} m", color = Color.White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                            Text("Altura de ola", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text("Dato estimado Open-Meteo · ${c.fechaHora} · referencial, no es medición del centro",
+                        color = Color.White.copy(alpha = 0.75f), style = MaterialTheme.typography.labelSmall)
+                }
+                else -> Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(estado.error ?: "Sin datos", color = Color.White, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                    TextButton(onClick = { vm.cargar() }) { Text("Reintentar", color = Color.White) }
+                }
             }
         }
     }
