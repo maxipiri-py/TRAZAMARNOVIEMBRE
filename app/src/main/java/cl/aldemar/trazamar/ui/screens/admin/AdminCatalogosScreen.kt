@@ -1,5 +1,6 @@
 package cl.aldemar.trazamar.ui.screens.admin
 
+import cl.aldemar.trazamar.ui.components.fondoMarino
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -33,7 +34,8 @@ fun AdminCatalogosScreen(onVolver: () -> Unit, viewModel: AdminCatalogosViewMode
 
     Scaffold(
         topBar = { TrazaMarTopBar("Centros, trenes y líneas", "Estructura de trazabilidad", onVolver) },
-        containerColor = Tide,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        modifier = androidx.compose.ui.Modifier.fondoMarino(),
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             FloatingActionButton(onClick = { dialogoActivo = DialogoCatalogo.NuevoCentro }, containerColor = KelpSecondary) {

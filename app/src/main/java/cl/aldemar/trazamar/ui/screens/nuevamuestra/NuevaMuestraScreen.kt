@@ -2,6 +2,7 @@
 
 package cl.aldemar.trazamar.ui.screens.nuevamuestra
 
+import cl.aldemar.trazamar.ui.components.fondoMarino
 import android.content.Context
 import android.net.Uri
 import androidx.compose.foundation.Image
@@ -57,7 +58,8 @@ fun NuevaMuestraScreen(
                 alVolver = { if (estado.paso == PasoRegistro.FORMULARIO) onVolverHome() else viewModel.volverPaso() },
             )
         },
-        containerColor = Tide,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        modifier = androidx.compose.ui.Modifier.fondoMarino(),
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             IndicadorPasos(estado.paso)

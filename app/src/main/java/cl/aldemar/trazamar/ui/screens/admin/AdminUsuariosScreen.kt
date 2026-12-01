@@ -2,6 +2,7 @@
 
 package cl.aldemar.trazamar.ui.screens.admin
 
+import cl.aldemar.trazamar.ui.components.fondoMarino
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -36,7 +37,8 @@ fun AdminUsuariosScreen(onVolver: () -> Unit, viewModel: AdminUsuariosViewModel 
 
     Scaffold(
         topBar = { TrazaMarTopBar("Cuentas de usuario", "Creación y roles del sistema", onVolver) },
-        containerColor = Tide,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        modifier = androidx.compose.ui.Modifier.fondoMarino(),
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             FloatingActionButton(onClick = { mostrarFormulario = true }, containerColor = KelpSecondary) {

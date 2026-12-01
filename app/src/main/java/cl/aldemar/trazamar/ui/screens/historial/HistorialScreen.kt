@@ -1,5 +1,6 @@
 package cl.aldemar.trazamar.ui.screens.historial
 
+import cl.aldemar.trazamar.ui.components.fondoMarino
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -40,7 +41,8 @@ fun HistorialScreen(
                 alVolver = onVolver,
             )
         },
-        containerColor = Tide,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        modifier = androidx.compose.ui.Modifier.fondoMarino(),
         floatingActionButton = {
             FloatingActionButton(onClick = { mostrarFiltros = true }, containerColor = KelpSecondary) {
                 Icon(Icons.Default.FilterList, contentDescription = "Filtros", tint = Color.White)

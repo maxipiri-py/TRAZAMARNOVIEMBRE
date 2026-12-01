@@ -27,6 +27,11 @@ import androidx.compose.ui.unit.dp
 import cl.aldemar.trazamar.R
 import cl.aldemar.trazamar.data.session.SesionUsuario
 import cl.aldemar.trazamar.ui.theme.*
+import cl.aldemar.trazamar.ui.components.FondoMarino
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.text.style.TextOverflow
 
 private data class Acceso(val titulo: String, val descripcion: String, val icono: ImageVector, val color: Color, val onClick: () -> Unit)
 
@@ -73,7 +78,7 @@ fun HomeScreen(
     }
 
     Scaffold(
-        containerColor = Tide,
+        containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
                 title = {
@@ -96,56 +101,87 @@ fun HomeScreen(
             )
         }
     ) { padding ->
-        Column(Modifier.padding(padding).padding(20.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(shape = CircleShape, color = KelpSecondary, modifier = Modifier.size(48.dp)) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            sesion.nombreCompleto?.firstOrNull()?.toString() ?: "?",
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold,
-                        )
+        // Fondo con dibujos de mar; el contenido va encima en tarjetas blancas bien definidas
+        FondoMarino(Modifier.padding(padding)) {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                // Usuario en sesión
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color.White,
+                    shadowElevation = 2.dp,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Surface(shape = CircleShape, color = KelpSecondary, modifier = Modifier.size(42.dp)) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    sesion.nombreCompleto?.firstOrNull()?.toString() ?: "?",
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column {
+                            Text(sesion.nombreCompleto ?: "", fontWeight = FontWeight.Bold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(ROL_LABEL[sesion.rol] ?: sesion.rol ?: "", color = InkMuted, style = MaterialTheme.typography.bodyMedium)
+                        }
                     }
                 }
-                Spacer(Modifier.width(12.dp))
-                Column {
-                    Text(sesion.nombreCompleto ?: "", fontWeight = FontWeight.Bold, color = Ink)
-                    Text(ROL_LABEL[sesion.rol] ?: sesion.rol ?: "", color = InkMuted, style = MaterialTheme.typography.bodyMedium)
+
+                TarjetaClimaMarino()
+
+                Text(
+                    "¿Qué necesitas hacer hoy?",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = Ink,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+
+                // Accesos en formato LISTA: cada tarjeta ocupa todo el ancho y entre todas
+                // se reparten el alto disponible (weight), así no queda espacio vacío abajo
+                Column(
+                    Modifier.weight(1f).fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    accesos.forEach { acceso -> TarjetaAcceso(acceso, Modifier.weight(1f)) }
                 }
-            }
-
-            Spacer(Modifier.height(16.dp))
-            TarjetaClimaMarino()
-
-            Spacer(Modifier.height(20.dp))
-            Text("¿Qué necesitas hacer hoy?", style = MaterialTheme.typography.titleMedium, color = Ink)
-            Spacer(Modifier.height(12.dp))
-
-            LazyVerticalGrid(columns = GridCells.Fixed(2), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(accesos) { acceso -> TarjetaAcceso(acceso) }
             }
         }
     }
 }
 
 @Composable
-private fun TarjetaAcceso(acceso: Acceso) {
+private fun TarjetaAcceso(acceso: Acceso, modifier: Modifier = Modifier) {
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(18.dp),
         color = Color.White,
-        tonalElevation = 1.dp,
         shadowElevation = 2.dp,
+        border = BorderStroke(1.dp, acceso.color.copy(alpha = 0.30f)),
         onClick = acceso.onClick,
-        modifier = Modifier.fillMaxWidth().height(140.dp),
+        modifier = modifier.fillMaxWidth().heightIn(min = 72.dp),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            Surface(shape = CircleShape, color = acceso.color.copy(alpha = 0.15f)) {
-                Icon(acceso.icono, contentDescription = null, tint = acceso.color, modifier = Modifier.padding(10.dp).size(22.dp))
+        Row(
+            Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Surface(shape = CircleShape, color = acceso.color.copy(alpha = 0.15f), modifier = Modifier.size(56.dp)) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(acceso.icono, contentDescription = null, tint = acceso.color, modifier = Modifier.size(30.dp))
+                }
             }
-            Column {
-                Text(acceso.titulo, fontWeight = FontWeight.Bold, color = Ink, style = MaterialTheme.typography.titleMedium)
-                Text(acceso.descripcion, color = InkMuted, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f)) {
+                Text(acceso.titulo, fontWeight = FontWeight.Bold, color = Ink, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(acceso.descripcion, color = InkMuted, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
+            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = InkMuted)
         }
     }
 }

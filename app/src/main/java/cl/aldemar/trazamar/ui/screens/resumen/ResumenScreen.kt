@@ -1,5 +1,6 @@
 package cl.aldemar.trazamar.ui.screens.resumen
 
+import cl.aldemar.trazamar.ui.components.fondoMarino
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,7 +37,8 @@ fun ResumenScreen(
                 alVolver = onVolver
             )
         },
-        containerColor = Tide
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        modifier = androidx.compose.ui.Modifier.fondoMarino()
     ) { padding ->
         Column(
             modifier = Modifier
