@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrazaMar · Panel del analista</title>
+<style>
+:root{--bg:#eef3f6;--card:#fff;--tx:#10222d;--mu:#62798a;--bd:#dde6ec;--pr:#0b6e8a;--pr2:#e3f2f7;--ac:#e8913a;--sh:0 1px 3px #0a2a3a14,0 4px 14px #0a2a3a0a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1a22;--card:#13252f;--tx:#e6eff3;--mu:#8ea7b5;--bd:#25404d;--pr:#4cb8d6;--pr2:#14394a;--ac:#f0a35a;--sh:none;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--tx)}
+header{background:linear-gradient(120deg,#06485c,#0b6e8a);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.brand svg{flex:none}.brand h1{font-size:18px;margin:0;letter-spacing:.2px}.brand small{opacity:.8}
+.chip{background:#ffffff22;border-radius:99px;padding:5px 6px 5px 14px;display:flex;gap:10px;align-items:center;font-size:13px}
+main{max-width:1240px;margin:0 auto;padding:20px 24px 40px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;box-shadow:var(--sh)}
+h2{font-size:15px;margin:0 0 2px}.sub{color:var(--mu);font-size:12.5px}
+input,select,textarea,button{font:inherit;color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px 11px;background:var(--card)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pr);outline-offset:-1px}
+button{cursor:pointer;background:var(--pr);border-color:var(--pr);color:#fff;font-weight:600}button:hover{filter:brightness(1.08)}
+button.sec{background:var(--card);color:var(--tx);border-color:var(--bd);font-weight:500}button.sm{padding:4px 10px;font-size:12.5px}
+button.xl{background:#1d7a46;border-color:#1d7a46}
+label{display:block;font-size:12px;color:var(--mu);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.login{max-width:380px;margin:60px auto;padding:28px}.login .f{margin-bottom:14px}.login input{width:100%}.err{color:#c0392b;min-height:20px;margin-bottom:8px}
+.fil{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end;margin-bottom:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-top:3px solid var(--pr);border-radius:12px;padding:14px 16px;box-shadow:var(--sh)}.kpi:nth-child(even){border-top-color:var(--ac)}
+.kpi b{display:block;font-size:26px;line-height:1.2}.kpi span{color:var(--mu);font-size:12.5px}
+.g{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:18px;margin-bottom:18px}@media(max-width:900px){.g{grid-template-columns:1fr}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.tabs{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:9px;flex-wrap:wrap}.tabs button{background:none;color:var(--mu);border:0;padding:5px 12px;font-weight:600;font-size:13px}.tabs button.on{background:var(--card);color:var(--pr);box-shadow:var(--sh)}
+#chart svg{width:100%;height:auto;display:block}#chart text{fill:var(--mu);font-size:11px}
+.notas textarea{width:100%;min-height:78px;resize:vertical;margin:10px 0 8px}
+.nl{max-height:290px;overflow:auto;margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.nota{border-left:3px solid var(--ac);background:var(--bg);padding:8px 10px;border-radius:0 8px 8px 0;font-size:13px;white-space:pre-wrap}.nota small{display:flex;justify-content:space-between;color:var(--mu);margin-bottom:2px}.nota a{cursor:pointer;color:var(--mu)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--mu);cursor:pointer;background:var(--bg);position:sticky;top:0}
+td.n,th.n{text-align:right}tbody tr:hover{background:var(--pr2);cursor:pointer}
+.badge{background:#dff3e7;color:#1d7a46;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
+dialog{border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);max-width:540px;width:92%;padding:20px}dialog::backdrop{background:#0009}
+dl{display:grid;grid-template-columns:150px 1fr;gap:7px 12px;margin:14px 0 0}dt{color:var(--mu)}dd{margin:0}
+.hide{display:none}.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.empty{color:var(--mu);padding:30px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="#ffffff22"/><path d="M5 20c4-5 7-5 12 0s8 5 12 0M5 14c4-5 7-5 12 0s8 5 12 0" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+  <div><h1>TrazaMar · Panel del analista</h1><small>ALDEMAR SpA · Trazabilidad de muestras validadas</small></div></div>
+  <div id="user" class="chip hide"><span id="uname"></span><button class="sec sm" onclick="salir()">Salir</button></div>
+</header>
+<main>
+<section id="vLogin" class="card login">
+  <h2 style="font-size:20px">Iniciar sesión</h2><p class="sub" style="margin:0 0 18px">Acceso para el rol analista</p>
+  <div class="f"><label>Usuario</label><input id="u" value="AN-01" autocomplete="username"></div>
+  <div class="f"><label>Contraseña</label><input id="p" type="password" value="1234" autocomplete="current-password" onkeydown="if(event.key==='Enter')entrar()"></div>
+  <div class="err" id="err"></div>
+  <div class="row"><button onclick="entrar()">Ingresar</button><button class="sec" onclick="demo()">Datos de ejemplo</button></div>
+</section>
+<section id="vApp" class="hide">
+  <div id="aviso" class="card hide" style="margin-bottom:14px;border-color:var(--ac)">Estás viendo datos de ejemplo, no los del backend.</div>
+  <div class="card fil" style="margin-bottom:18px;display:grid">
+    <div><label>Centro</label><select id="fCentro" style="width:100%" onchange="cambiaCentro()"></select></div>
+    <div><label>Línea</label><select id="fLinea" style="width:100%" onchange="render()"></select></div>
+    <div><label>Desde</label><input type="date" id="fDesde" style="width:100%" onchange="render()"></div>
+    <div><label>Hasta</label><input type="date" id="fHasta" style="width:100%" onchange="render()"></div>
+    <div><label>Buscar</label><input id="fTxt" style="width:100%" placeholder="Código u operador" oninput="render()"></div>
+    <button class="sec" onclick="limpiar()">Limpiar filtros</button>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="g">
+    <div class="card"><div class="top"><div><h2 id="cTit"></h2><div class="sub" id="cSub"></div></div><div class="tabs" id="tabs"></div></div><div id="chart"></div></div>
+    <div class="card notas"><h2>Notas del analista</h2><div class="sub">Observaciones sobre el gráfico visible. Se guardan en este navegador y se incluyen en el Excel.</div>
+      <textarea id="nTxt" placeholder="Escribe una observación..."></textarea><button onclick="addNota()">Agregar nota</button><div class="nl" id="nl"></div></div>
+  </div>
+  <div class="card"><div class="top"><div><h2>Detalle de muestras validadas</h2><div class="sub" id="cnt"></div></div><button class="xl" onclick="excel()">⬇ Descargar Excel</button></div>
+    <div class="scroll" style="max-height:440px"><table><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table></div></div>
+</section>
+</main>
+<dialog id="dlg"><div class="row"><h2 style="font-size:17px">Detalle de muestra</h2><button class="sec sm" onclick="dlg.close()">Cerrar</button></div><dl id="det"></dl></dialog>
+<script>
+/*XLSX*/
+const X=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function crc(b){let t=crc.t;if(!t){t=crc.t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t.push(c>>>0)}}let r=-1;for(const x of b)r=t[(r^x)&255]^(r>>>8);return(r^-1)>>>0}
+function zip(files){const te=new TextEncoder(),parts=[],cd=[];let off=0;
+ for(const f of files){const n=te.encode(f.n),d=te.encode(f.d),c=crc(d),h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,n.length,true);
+  parts.push(new Uint8Array(h.buffer),n,d);
+  const g=new DataView(new ArrayBuffer(46));g.setUint32(0,0x02014b50,true);g.setUint16(4,20,true);g.setUint16(6,20,true);g.setUint16(8,0x0800,true);g.setUint16(14,0x21,true);g.setUint32(16,c,true);g.setUint32(20,d.length,true);g.setUint32(24,d.length,true);g.setUint16(28,n.length,true);g.setUint32(42,off,true);
+  cd.push(new Uint8Array(g.buffer),n);off+=30+n.length+d.length}
+ const cs=cd.reduce((s,x)=>s+x.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+function colL(i){let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
+function sheetXml(rows,o={}){
+ const body=rows.map((r,i)=>'<row r="'+(i+1)+'">'+r.map((c,j)=>{const v=c&&typeof c==='object'?c.v:c,s=c&&typeof c==='object'?c.s:0;if(v==null||v==='')return'';const ref=colL(j)+(i+1);
+  return typeof v==='number'?'<c r="'+ref+'" s="'+s+'"><v>'+v+'</v></c>':'<c r="'+ref+'" s="'+s+'" t="inlineStr"><is><t xml:space="preserve">'+X(v)+'</t></is></c>'}).join('')+'</row>').join('');
+ const cols=o.w?'<cols>'+o.w.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols>':'';
+ const pane=o.freeze?'<pane ySplit="'+o.freeze+'" topLeftCell="A'+(o.freeze+1)+'" activePane="bottomLeft" state="frozen"/>':'';
+ const af=o.filter?'<autoFilter ref="A'+o.filter+':'+colL(rows[o.filter-1].length-1)+rows.length+'"/>':'';
+ return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" showGridLines="'+(o.grid===false?0:1)+'">'+pane+'</sheetView></sheetViews>'+cols+'<sheetData>'+body+'</sheetData>'+af+'</worksheet>'}
+const STY='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="3"><numFmt numFmtId="164" formatCode="0.0"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy"/><numFmt numFmtId="166" formatCode="#,##0"/></numFmts>'+
+'<fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF0B6E8A"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'+
+'<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B6E8A"/></patternFill></fill></fills>'+
+'<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFDDE6EC"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+'<cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'+
+'<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>'+
+'<xf numFmtId="166" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+function libro(hojas){const n=hojas.length,ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+ return zip([{n:'[Content_Types].xml',d:ct+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+hojas.map((h,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>'},
+ {n:'_rels/.rels',d:ct+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+ {n:'xl/workbook.xml',d:ct+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+hojas.map((h,i)=>'<sheet name="'+X(h.n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>'},
+ {n:'xl/_rels/workbook.xml.rels',d:ct+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+hojas.map((h,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId'+(n+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+ {n:'xl/styles.xml',d:STY},...hojas.map((h,i)=>({n:'xl/worksheets/sheet'+(i+1)+'.xml',d:sheetXml(h.r,h.o)}))])}
+/*FIN*/
+const BASE=location.protocol.startsWith('http')?'':'http://localhost:8080';
+let token=null,usr='',M=[],C=[],T=[],L=[],orden={k:'fecha',d:-1},esDemo=false,tab=0;
+const $=id=>document.getElementById(id),PAL=['#0b6e8a','#e8913a','#2a9d8f','#7b5ea7','#d1495b','#4e8d3f','#3d5a80'];
+const COLS=[['fecha','Fecha'],['codigo','Código'],['centro','Centro'],['tren','Tren'],['linea','Línea'],['tramoMetros','Tramo (m)',1],['conteoIndividuos','Individuos',1],['densidad','Densidad (ind/m)',1],['calibrePromedio','Calibre prom.',1],['pesoMuestra','Peso muestra',1],['operadorNombre','Operador']];
+const TABS=['Densidad por línea','Evolución en el tiempo','Distribución de calibre','Individuos por centro'];
+const nom=(a,id)=>(a.find(x=>x.id===id)||{}).nombre||'—',f1=n=>n==null?'—':(Math.round(n*10)/10).toLocaleString('es-CL'),E=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const prom=(a,k)=>{const v=a.map(x=>x[k]).filter(n=>n!=null);return v.length?v.reduce((s,n)=>s+n,0)/v.length:null};
+async function api(r){const x=await fetch(BASE+r,{headers:token?{Authorization:'Bearer '+token}:{}});if(!x.ok)throw 0;return x.json()}
+async function entrar(){$('err').textContent='';
+ try{const r=await fetch(BASE+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('u').value.trim(),password:$('p').value})});
+  if(r.status===401){$('err').textContent='Usuario o contraseña incorrectos.';return}if(!r.ok)throw 0;
+  const d=await r.json();if(d.usuario.rol!=='analista'){$('err').textContent='Este panel es solo para el rol analista.';return}
+  token=d.token;usr=d.usuario.username;$('uname').textContent=d.usuario.nombreCompleto;
+  const [m,c,t,l]=await Promise.all([api('/api/muestras?estado=validada'),api('/api/catalogos/centros'),api('/api/catalogos/trenes'),api('/api/catalogos/lineas')]);
+  iniciar(m,c,t,l,false)}catch(e){$('err').textContent='No se pudo conectar con el backend. Verifica que esté en ejecución.'}}
+function demo(){const ops=['Operador Uno','Operador Dos'],m=[];let id=1;
+ [[1,1,1],[1,1,2],[2,2,3]].forEach(([c,t,l],i)=>{for(let k=0;k<6;k++){const d=new Date(2026,5+k,4+i*5);m.push({id:id++,codigo:'DEMO-'+id,centroId:c,trenId:t,lineaId:l,fecha:d.toISOString().slice(0,10),tramoMetros:1,conteoIndividuos:130+((id*37)%90)+k*6,calibrePromedio:4.2+((id*13)%14)/10,pesoMuestra:480+((id*53)%400),operadorNombre:ops[id%2],estado:'validada'})}});
+ usr='demo';$('uname').textContent='Modo ejemplo';
+ iniciar(m,[{id:1,nombre:'Centro El Melón'},{id:2,nombre:'Centro Ancud Norte'}],[{id:1,nombre:'Tren 1',centroId:1},{id:2,nombre:'Tren A',centroId:2}],[{id:1,nombre:'Línea 1',trenId:1},{id:2,nombre:'Línea 2',trenId:1},{id:3,nombre:'Línea A1',trenId:2}],true)}
+function iniciar(m,c,t,l,d){esDemo=d;C=c;T=t;L=l;
+ M=m.filter(x=>x.estado==='validada').map(x=>({...x,centro:nom(C,x.centroId),tren:nom(T,x.trenId),linea:nom(L,x.lineaId),densidad:x.tramoMetros>0&&x.conteoIndividuos!=null?x.conteoIndividuos/x.tramoMetros:null}));
+ $('vLogin').classList.add('hide');$('vApp').classList.remove('hide');$('user').classList.remove('hide');$('aviso').classList.toggle('hide',!d);
+ $('fCentro').innerHTML='<option value="">Todos los centros</option>'+C.map(x=>`<option value="${x.id}">${E(x.nombre)}</option>`).join('');
+ $('tabs').innerHTML=TABS.map((t,i)=>`<button onclick="tab=${i};render()">${t.split(' ')[0]==='Densidad'?'Densidad':t.split(' ')[0]==='Evolución'?'Evolución':t.split(' ')[0]==='Distribución'?'Calibre':'Centros'}</button>`).join('');
+ cambiaCentro();notas()}
+function cambiaCentro(){const c=+$('fCentro').value,tr=T.filter(t=>!c||t.centroId===c).map(t=>t.id);
+ $('fLinea').innerHTML='<option value="">Todas las líneas</option>'+L.filter(l=>tr.includes(l.trenId)).map(x=>`<option value="${x.id}">${E(x.nombre)}</option>`).join('');render()}
+function limpiar(){['fCentro','fLinea','fDesde','fHasta','fTxt'].forEach(i=>$(i).value='');cambiaCentro()}
+function filtradas(){const c=+$('fCentro').value,l=+$('fLinea').value,d=$('fDesde').value,h=$('fHasta').value,q=$('fTxt').value.toLowerCase();
+ return M.filter(x=>(!c||x.centroId===c)&&(!l||x.lineaId===l)&&(!d||x.fecha>=d)&&(!h||x.fecha<=h)&&(!q||(x.codigo+' '+(x.operadorNombre||'')).toLowerCase().includes(q)))}
+function agrupar(d,f){const g={};d.forEach(x=>(g[f(x)]??=[]).push(x));return Object.entries(g)}
+function render(){const d=filtradas();
+ $('kpis').innerHTML=[['Muestras validadas',d.length],['Individuos contados',d.reduce((s,x)=>s+(x.conteoIndividuos||0),0).toLocaleString('es-CL')],['Densidad promedio (ind/m)',f1(prom(d,'densidad'))],['Calibre promedio',f1(prom(d,'calibrePromedio'))],['Peso promedio de muestra',f1(prom(d,'pesoMuestra'))]].map(([t,v])=>`<div class="kpi"><b>${v}</b><span>${t}</span></div>`).join('');
+ [...$('tabs').children].forEach((b,i)=>b.classList.toggle('on',i===tab));$('cTit').textContent=TABS[tab];
+ $('cSub').textContent=['Individuos por metro de cuerda, promedio por línea','Densidad promedio por fecha de muestreo','Cantidad de muestras según calibre promedio','Total de individuos contados por centro'][tab];
+ $('chart').innerHTML=d.length?[bars,lineas,hist,dona][tab](d):'<div class="empty">No hay muestras validadas con estos filtros.</div>';
+ $('thead').innerHTML=COLS.map(([k,t,n])=>`<th class="${n?'n':''}" onclick="ord('${k}')">${t}${orden.k===k?(orden.d>0?' ▲':' ▼'):''}</th>`).join('');
+ d.sort((a,b)=>((a[orden.k]??'')>(b[orden.k]??'')?1:-1)*orden.d);$('cnt').textContent=d.length+' muestra'+(d.length===1?'':'s')+' según los filtros aplicados';
+ $('tbody').innerHTML=d.length?d.map(x=>`<tr onclick="ver(${x.id})">${COLS.map(([k,,n])=>`<td class="${n?'n':''}">${typeof x[k]==='number'?f1(x[k]):E(x[k]??'—')}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${COLS.length}" class="empty">Sin resultados</td></tr>`;notas()}
+function ord(k){orden=orden.k===k?{k,d:-orden.d}:{k,d:1};render()}
+function bars(d){const r=agrupar(d,x=>x.centro+' · '+x.linea).map(([k,a])=>[k,prom(a,'densidad')||0]).sort((a,b)=>b[1]-a[1]),mx=Math.max(...r.map(x=>x[1]),1),h=r.length*38+16;
+ return `<svg viewBox="0 0 640 ${h}">`+r.map(([k,v],i)=>`<text x="0" y="${i*38+26}">${E(k)}</text><rect x="190" y="${i*38+10}" width="${v/mx*380}" height="24" rx="5" fill="${PAL[i%PAL.length]}"><title>${E(k)}: ${f1(v)} ind/m</title></rect><text x="${196+v/mx*380}" y="${i*38+27}" style="fill:var(--tx);font-weight:700">${f1(v)}</text>`).join('')+'</svg>'}
+function lineas(d){const p=agrupar(d,x=>x.fecha).map(([k,a])=>[k,prom(a,'densidad')||0]).sort((a,b)=>a[0]>b[0]?1:-1),W=640,H=280,l=44,b=30,mx=Math.max(...p.map(x=>x[1]),1)*1.15,
+ X1=i=>p.length>1?l+i*(W-l-16)/(p.length-1):W/2,Y=v=>H-b-v/mx*(H-b-14);
+ const g=[0,1,2,3,4].map(i=>{const v=mx*i/4;return `<line x1="${l}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--bd)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end">${Math.round(v)}</text>`}).join('');
+ const pts=p.map((x,i)=>X1(i)+','+Y(x[1])).join(' '),st=Math.ceil(p.length/8);
+ return `<svg viewBox="0 0 ${W} ${H}">${g}${p.length>1?`<polygon points="${l},${H-b} ${pts} ${W-16},${H-b}" fill="var(--pr)" opacity=".12"/><polyline points="${pts}" fill="none" stroke="var(--pr)" stroke-width="2.5"/>`:''}`+p.map((x,i)=>`<circle cx="${X1(i)}" cy="${Y(x[1])}" r="4.5" fill="var(--pr)"><title>${x[0]}: ${f1(x[1])} ind/m</title></circle>${i%st?'':`<text x="${X1(i)}" y="${H-10}" text-anchor="middle">${x[0].slice(5)}</text>`}`).join('')+'</svg>'}
+function hist(d){const v=d.map(x=>x.calibrePromedio).filter(n=>n!=null);if(!v.length)return'<div class="empty">Sin datos de calibre.</div>';
+ const mn=Math.min(...v),mx=Math.max(...v),n=6,w=(mx-mn)/n||1,c=Array(n).fill(0);v.forEach(x=>c[Math.min(n-1,Math.floor((x-mn)/w))]++);const my=Math.max(...c),W=640,H=280,l=36,b=34,bw=(W-l-10)/n;
+ return `<svg viewBox="0 0 ${W} ${H}">`+c.map((k,i)=>{const h=k/my*(H-b-24);return `<rect x="${l+i*bw+6}" y="${H-b-h}" width="${bw-12}" height="${h}" rx="5" fill="${PAL[i%2?1:0]}"><title>${k} muestras</title></rect><text x="${l+i*bw+bw/2}" y="${H-b-h-6}" text-anchor="middle" style="fill:var(--tx);font-weight:700">${k}</text><text x="${l+i*bw+bw/2}" y="${H-12}" text-anchor="middle">${f1(mn+i*w)}–${f1(mn+(i+1)*w)}</text>`}).join('')+'</svg>'}
+function dona(d){const r=agrupar(d,x=>x.centro).map(([k,a])=>[k,a.reduce((s,x)=>s+(x.conteoIndividuos||0),0)]),t=r.reduce((s,x)=>s+x[1],0)||1;let a0=-Math.PI/2;const R=100,cx=130,cy=130;
+ const arcs=r.map(([k,v],i)=>{const a=v/t*Math.PI*2,a1=a0+a-(r.length>1?.0001:0),big=a>Math.PI?1:0,p=r.length===1?`<circle cx="${cx}" cy="${cy}" r="${R}" fill="${PAL[0]}"/>`:`<path d="M${cx+R*Math.cos(a0)} ${cy+R*Math.sin(a0)}A${R} ${R} 0 ${big} 1 ${cx+R*Math.cos(a1)} ${cy+R*Math.sin(a1)}L${cx} ${cy}Z" fill="${PAL[i%PAL.length]}"><title>${E(k)}: ${v.toLocaleString('es-CL')}</title></path>`;a0+=a;return p}).join('');
+ return `<svg viewBox="0 0 640 260">${arcs}<circle cx="${cx}" cy="${cy}" r="58" fill="var(--card)"/><text x="${cx}" y="${cy+2}" text-anchor="middle" style="fill:var(--tx);font-size:20px;font-weight:700">${t.toLocaleString('es-CL')}</text><text x="${cx}" y="${cy+20}" text-anchor="middle">individuos</text>`+r.map(([k,v],i)=>`<rect x="300" y="${60+i*34}" width="14" height="14" rx="3" fill="${PAL[i%PAL.length]}"/><text x="322" y="${72+i*34}" style="fill:var(--tx);font-size:13px">${E(k)} — ${v.toLocaleString('es-CL')} (${Math.round(v/t*100)}%)</text>`).join('')+'</svg>'}
+function ver(id){const x=M.find(m=>m.id===id);
+ $('det').innerHTML=[['Código',x.codigo],['Estado','<span class="badge">validada</span>'],['Centro',x.centro],['Tren',x.tren],['Línea',x.linea],['Fecha',x.fecha+(x.hora?' '+x.hora:'')],['Tramo (m)',f1(x.tramoMetros)],['Individuos',x.conteoIndividuos??'—'],['Densidad (ind/m)',f1(x.densidad)],['Calibre prom./mín./máx.',[x.calibrePromedio,x.calibreMin,x.calibreMax].map(f1).join(' / ')],['Peso muestra',f1(x.pesoMuestra)],['Operador',E(x.operadorNombre||'—')],['Observaciones',E(x.observaciones||'—')],['Comentario supervisor',E(x.comentarioSupervisor||'—')]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');dlg.showModal()}
+const NK=()=>'tm_notas_'+usr;let N=[];
+function notas(){try{N=JSON.parse(localStorage.getItem(NK())||'[]')}catch(e){N=[]}
+ $('nl').innerHTML=N.length?N.map((n,i)=>`<div class="nota"><small><span>${n.f} · ${E(n.g)}</span><a onclick="delNota(${i})" title="Eliminar">✕</a></small>${E(n.t)}</div>`).join(''):'<div class="sub">Aún no hay notas.</div>'}
+function addNota(){const t=$('nTxt').value.trim();if(!t)return;N.unshift({f:new Date().toLocaleString('es-CL',{dateStyle:'short',timeStyle:'short'}),g:TABS[tab],t});save()}
+function delNota(i){N.splice(i,1);save()}
+function save(){try{localStorage.setItem(NK(),JSON.stringify(N))}catch(e){}$('nTxt').value='';notas()}
+function serial(s){const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5+25569}
+function excel(){const d=filtradas().sort((a,b)=>a.fecha>b.fecha?1:-1),H=t=>({v:t,s:1}),hoy=new Date().toLocaleString('es-CL'),fl=[];
+ if($('fCentro').value)fl.push('Centro: '+$('fCentro').selectedOptions[0].text);if($('fLinea').value)fl.push('Línea: '+$('fLinea').selectedOptions[0].text);if($('fDesde').value)fl.push('Desde '+$('fDesde').value);if($('fHasta').value)fl.push('Hasta '+$('fHasta').value);if($('fTxt').value)fl.push('Búsqueda: '+$('fTxt').value);
+ const resumen=[[{v:'TrazaMar · Muestras validadas',s:2}],['ALDEMAR SpA — Reporte del analista'],[{v:'Generado',s:6},hoy],[{v:'Analista',s:6},$('uname').textContent],[{v:'Filtros',s:6},fl.join(' | ')||'Sin filtros'],[],[H('Indicador'),H('Valor')],
+  ['Muestras validadas',{v:d.length,s:5}],['Individuos contados',{v:d.reduce((s,x)=>s+(x.conteoIndividuos||0),0),s:5}],['Densidad promedio (ind/m)',{v:prom(d,'densidad'),s:3}],['Calibre promedio',{v:prom(d,'calibrePromedio'),s:3}],['Peso promedio de muestra',{v:prom(d,'pesoMuestra'),s:3}]];
+ const mu=[COLS.map(c=>H(c[1]))].concat(d.map(x=>COLS.map(([k,,n])=>k==='fecha'?{v:serial(x.fecha),s:4}:n?{v:x[k],s:k==='conteoIndividuos'?5:3}:x[k]??'')));
+ const pl=[['Centro','Línea','N.º muestras','Individuos','Densidad prom. (ind/m)','Calibre prom.'].map(H)].concat(agrupar(d,x=>x.centro+'|'+x.linea).map(([k,a])=>[a[0].centro,a[0].linea,{v:a.length,s:5},{v:a.reduce((s,x)=>s+(x.conteoIndividuos||0),0),s:5},{v:prom(a,'densidad'),s:3},{v:prom(a,'calibrePromedio'),s:3}]));
+ const no=[['Fecha','Gráfico','Nota'].map(H)].concat(N.map(n=>[n.f,n.g,{v:n.t,s:7}]));
+ const b=libro([{n:'Resumen',r:resumen,o:{w:[30,40],grid:false}},{n:'Muestras',r:mu,o:{w:[12,16,22,12,14,11,12,16,14,14,20],freeze:1,filter:1}},{n:'Por línea',r:pl,o:{w:[22,14,14,14,22,14],freeze:1,filter:1}},{n:'Notas',r:no,o:{w:[18,26,80],freeze:1}}]);
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='TrazaMar_muestras_validadas_'+new Date().toISOString().slice(0,10)+'.xlsx';a.click()}
+function salir(){token=null;M=[];$('vApp').classList.add('hide');$('user').classList.add('hide');$('vLogin').classList.remove('hide')}
+</script>
+</body>
+</html>
