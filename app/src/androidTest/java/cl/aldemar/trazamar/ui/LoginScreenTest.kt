@@ -55,4 +55,13 @@ class LoginScreenTest {
         composeRule.waitUntil(timeoutMillis = 15_000) { rolRecibido != null }
         assertEquals("operador", rolRecibido)
     }
+    @Test
+    fun soloUsuarioSinClave_muestraMensajeDeError() {
+        composeRule.setContent { TrazaMarTheme { LoginScreen(onLoginExitoso = {}) } }
+
+        composeRule.onNodeWithText("Usuario").performTextInput("OP-01")
+        composeRule.onNodeWithText("Ingresar").performClick()
+
+        composeRule.onNodeWithText("Ingresa tu usuario y contraseña.").assertIsDisplayed()
+    }
 }
