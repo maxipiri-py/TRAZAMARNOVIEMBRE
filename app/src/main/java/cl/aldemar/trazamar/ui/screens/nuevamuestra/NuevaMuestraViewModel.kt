@@ -161,6 +161,10 @@ class NuevaMuestraViewModel(application: Application) : AndroidViewModel(applica
         else it.copy(paso = PasoRegistro.CONTEO, error = null)
     }
 
+    fun mostrarError(mensaje: String) = _uiState.update { it.copy(error = mensaje) }
+
+    fun limpiarError() = _uiState.update { it.copy(error = null) }
+
     fun avanzarAResumen() {
         val e = _uiState.value
         if (e.conteoIndividuos.isBlank()) {

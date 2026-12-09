@@ -3,8 +3,15 @@
 package cl.aldemar.trazamar.ui.screens.nuevamuestra
 
 import cl.aldemar.trazamar.ui.components.fondoMarino
+import android.Manifest
+import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.provider.Settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -18,12 +25,15 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
@@ -34,6 +44,7 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.*
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.filled.Image
 
@@ -242,17 +253,123 @@ private fun SelectorDesplegable(
 // ---------------------------------------------------------------------------
 @Composable
 private fun PasoFotografia(estado: NuevaMuestraUiState, vm: NuevaMuestraViewModel, context: Context) {
-    var uriTemporal by remember { mutableStateOf<Uri?>(null) }
-    var archivoTemporal by remember { mutableStateOf<File?>(null) }
+    var rutaArchivoTemporal by rememberSaveable { mutableStateOf<String?>(null) }
+    var mostrarDialogoRationale by remember { mutableStateOf(false) }
+    var mostrarDialogoAjustes by remember { mutableStateOf(false) }
+
+    val activity = remember(context) { context.findActivity() }
 
     val lanzadorCamara = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { exito ->
-        if (exito && archivoTemporal != null) vm.fotoCapturada(archivoTemporal!!.absolutePath)
+        val ruta = rutaArchivoTemporal
+        if (exito && ruta != null) vm.fotoCapturada(ruta)
     }
-    val lanzadorGaleria = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+
+    fun intentarAbrirCamara() {
+        try {
+            val archivo = crearArchivoTemporal(context)
+            rutaArchivoTemporal = archivo.absolutePath
+            val uri = FileProvider.getUriForFile(context, "cl.aldemar.trazamar.fileprovider", archivo)
+            lanzadorCamara.launch(uri)
+        } catch (_: SecurityException) {
+            vm.mostrarError("Se requiere el permiso de cámara para tomar la fotografía.")
+        } catch (_: ActivityNotFoundException) {
+            vm.mostrarError("No se encontró una aplicación de cámara disponible en el dispositivo.")
+        }
+    }
+
+    val lanzadorPermisoCamara = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { concedido ->
+        if (concedido) {
+            vm.limpiarError()
+            intentarAbrirCamara()
+        } else {
+            val debeMostrarExplicacion = activity != null &&
+                ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA)
+            if (!debeMostrarExplicacion) {
+                mostrarDialogoAjustes = true
+            } else {
+                vm.mostrarError("El permiso de cámara es necesario para capturar la fotografía de la muestra.")
+            }
+        }
+    }
+
+    fun solicitarPermisoOAbrirCamara() {
+        val permiso = Manifest.permission.CAMERA
+        val tienePermiso = ContextCompat.checkSelfPermission(context, permiso) == PackageManager.PERMISSION_GRANTED
+        when {
+            tienePermiso -> {
+                vm.limpiarError()
+                intentarAbrirCamara()
+            }
+            activity != null && ActivityCompat.shouldShowRequestPermissionRationale(activity, permiso) -> {
+                mostrarDialogoRationale = true
+            }
+            else -> {
+                lanzadorPermisoCamara.launch(permiso)
+            }
+        }
+    }
+
+    val lanzadorGaleria = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
             val archivo = copiarUriAArchivo(context, uri)
             if (archivo != null) vm.fotoCapturada(archivo.absolutePath)
+            else vm.mostrarError("No se pudo cargar la imagen seleccionada.")
         }
+    }
+
+    if (mostrarDialogoRationale) {
+        AlertDialog(
+            onDismissRequest = { mostrarDialogoRationale = false },
+            title = { Text("Permiso de cámara requerido") },
+            text = {
+                Text("TrazaMar necesita acceso a la cámara para tomar la fotografía de evidencia de la muestra.")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        mostrarDialogoRationale = false
+                        lanzadorPermisoCamara.launch(Manifest.permission.CAMERA)
+                    }
+                ) {
+                    Text("Continuar")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { mostrarDialogoRationale = false }) {
+                    Text("Cancelar")
+                }
+            },
+        )
+    }
+
+    if (mostrarDialogoAjustes) {
+        AlertDialog(
+            onDismissRequest = { mostrarDialogoAjustes = false },
+            title = { Text("Permiso de cámara denegado") },
+            text = {
+                Text("El permiso de cámara fue denegado permanentemente. Habilítalo en los ajustes de la aplicación para usar la cámara.")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        mostrarDialogoAjustes = false
+                        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = Uri.fromParts("package", context.packageName, null)
+                        }
+                        context.startActivity(intent)
+                    }
+                ) {
+                    Text("Ir a Ajustes")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { mostrarDialogoAjustes = false }) {
+                    Text("Cancelar")
+                }
+            },
+        )
     }
 
     Column(Modifier.fillMaxSize().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -283,19 +400,21 @@ private fun PasoFotografia(estado: NuevaMuestraUiState, vm: NuevaMuestraViewMode
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(
-                onClick = {
-                    val archivo = crearArchivoTemporal(context)
-                    archivoTemporal = archivo
-                    uriTemporal = FileProvider.getUriForFile(context, "cl.aldemar.trazamar.fileprovider", archivo)
-                    lanzadorCamara.launch(uriTemporal!!)
-                },
+                onClick = { solicitarPermisoOAbrirCamara() },
                 modifier = Modifier.weight(1f),
             ) {
                 Icon(Icons.Default.CameraAlt, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
                 Text("Cámara")
             }
-            OutlinedButton(onClick = { lanzadorGaleria.launch("image/*") }, modifier = Modifier.weight(1f)) {
+            OutlinedButton(
+                onClick = {
+                    lanzadorGaleria.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
+                },
+                modifier = Modifier.weight(1f),
+            ) {
                 Icon(Icons.Filled.Image, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
                 Text("Galería")
@@ -312,6 +431,12 @@ private fun PasoFotografia(estado: NuevaMuestraUiState, vm: NuevaMuestraViewMode
             Text("Continuar al conteo", fontWeight = FontWeight.Bold)
         }
     }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 private fun crearArchivoTemporal(context: Context): File {
