@@ -110,3 +110,23 @@ configurations.all {
         force("androidx.test:monitor:1.8.0")
     }
 }
+
+// Kover: la cobertura unitaria se mide sobre la CAPA DE LÓGICA
+// (reglas de negocio, validaciones, utilidades de auth y la integración con la API externa).
+// Las pantallas (Compose), Room y la navegación se validan con las pruebas funcionales de androidTest.
+// Reporte: ./gradlew koverHtmlReportDebug  ->  app/build/reports/kover/htmlDebug/index.html
+kover {
+    reports {
+        filters {
+            includes {
+                classes(
+                    "cl.aldemar.trazamar.util.*",
+                    "cl.aldemar.trazamar.data.repository.ClimaMarino*",
+                    "cl.aldemar.trazamar.data.repository.ResultadoApi*",
+                    "cl.aldemar.trazamar.data.repository.AuthRepositoryKt",
+                    "cl.aldemar.trazamar.ui.screens.home.ClimaMarino*",
+                )
+            }
+        }
+    }
+}
