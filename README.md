@@ -14,6 +14,11 @@ DSY1105 · Sección 04V · Equipo **NotFound-Devs**. Todos los datos son fictici
 El operador cuenta choritos a mano y registra los datos en planillas, fotos y notas por separado. Eso genera diferencias de conteo, registros incompletos y reportes lentos de armar.
 TrazaMar centraliza el registro con fotografía, el flujo de revisión por rol y el historial por línea de cultivo, y funciona sin conexión en terreno.
 
+## Planificación
+El trabajo se organiza en un tablero Trello (Por hacer / En progreso / Hecho) con responsables y fechas por tarea.
+
+![Tablero Trello](docs/evidencias/trello-planificacion.jpg)
+
 ## Arquitectura
 ```
 App Android (Kotlin + Jetpack Compose + Material 3, MVVM)
